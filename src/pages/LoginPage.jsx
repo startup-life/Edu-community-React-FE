@@ -60,8 +60,8 @@ function LoginPage() {
       setIsLogin(true);
       return;
     }
-    // 비밀번호 최대 길이 8자 이상이면 로그인 버튼을 비활성화한다.
-    if (password.length >= 8) {
+    // 비밀번호 최대 길이 8자 미만이면 로그인 버튼을 비활성화한다.
+    if (password.length <= 8) {
       setIsLogin(true);
       return;
     }
