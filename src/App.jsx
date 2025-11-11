@@ -1,10 +1,11 @@
 import './App.css';
-import BodyLayout from './Layout/BodyLayout';
+import BodyLayout from './layout/BodyLayout';
+import LoginPage from './Pages/LoginPage';
 
 function App() {
   return (
     <BodyLayout>
-      <h1>Hello World</h1>
+      <LoginPage />
     </BodyLayout>
   );
 }
