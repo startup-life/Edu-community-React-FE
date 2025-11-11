@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 
 // 이메일과 비밀번호 유효성 검사를 위한 유틸리티 함수를 import한다.
 import { validEmail } from '../utils/validation';
+import { userLogin } from '../api/login';
+import { setCookie } from '../utils/api';
 
 // LoginPage 컴포넌트를 정의한다.
 function LoginPage() {
@@ -58,6 +60,11 @@ function LoginPage() {
       setIsLogin(true);
       return;
     }
+    // 비밀번호 최대 길이 8자 이상이면 로그인 버튼을 비활성화한다.
+    if (password.length >= 8) {
+      setIsLogin(true);
+      return;
+    }
 
     // 이메일이 유효할 떄 로그인 버튼 활성화
     if (validEmail(email)) {
@@ -65,6 +72,37 @@ function LoginPage() {
       return;
     }
   }, [email, password, errorText]);
+
+  // 로그인 버튼 클릭 시 실행되는 비동기 함수
+  // 서버로 로그인 요청을 보내고, 응답에 따라 쿠키를 설정하거나 오류 메시지를 표시한다.
+  const handleLogin = async () => {
+    // userLogin(email, password): 서버에 로그인 요청을 보내는 함수
+    // email과 password를 전달하여 인증을 시도한다.
+    const result = await userLogin(email, password);
+    // 서버에서 반환한 JSON 데이터를 파싱한다.
+    // 응답 데이터에는 세션 ID(sessionId)와 사용자 ID(userId)가 포함되어 있다고 가정한다.
+    const data = await result.json();
+
+    // 로그인 요청이 실패(result.ok === false)한 경우
+    // 사용자에게 오류 메시지를 표시하고 함수 실행을 중단한다.
+    if (!result.ok || data.status !== 200) {
+      setErrorText('*입력하신 계정 정보가 정확하지 않았습니다.');
+      return;
+    }
+
+    // 로그인 성공 시
+    // 기존 오류 메시지를 초기화한다.
+    setErrorText(null);
+
+    // 로그인 성공 후 인증 관련 정보를 쿠키에 저장한다.
+    // session: 세션 토큰(로그인 상태 유지용)
+    // userId: 사용자 식별용
+    // 14: 쿠키 만료일(14일 동안 유지)
+    setCookie('session', data.sessionId, 14);
+    setCookie('userId', data.userId, 14);
+
+    // TODO : 메인 페이지로 이동
+  };
 
   // JSX 반환 (렌더링 영역)
   return (
@@ -124,7 +162,7 @@ function LoginPage() {
           <article>
             {/* 로그인 버튼 */}
             {/* disabled가 true이면 버튼 클릭이 비활성화된다. */}
-            <Button disabled={isLogin}>
+            <Button disabled={isLogin} onClick={handleLogin}>
               <p>로그인</p>
             </Button>
 
