@@ -7,7 +7,9 @@ export const getServerUrl = () => {
   const host = window.location.hostname; // 현재 브라우저 주소의 호스트명 추출
   // 개발 환경(localhost)이면 localhost:3000 사용
   // 그렇지 않으면 현재 호스트명에 포트번호 3000을 붙여 반환
-  return host.includes('localhost') ? 'http://localhost:3000' : `http://${host}:3000`;
+  //   return host.includes('localhost') ? 'http://localhost:3000' : `http://${host}:3000`;
+  // TODO : 임시용 서버 주소, 제거 되어야 함
+  return 'https://edu-community.adapterz.kr';
 };
 
 // 2. setCookie()
