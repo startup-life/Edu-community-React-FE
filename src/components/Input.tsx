@@ -14,7 +14,8 @@ import cn from 'classnames';
 // onChange: 입력값이 변경될 때 실행할 함수
 // labelStyle: 라벨에 추가로 적용할 클래스
 // inputStyle: 입력창에 추가로 적용할 클래스
-function Input({ label, type, placeholder, value, onChange, labelStyle, inputStyle }) {
+// onBlur: 입력창 포커스 해제 시 실행할 함수
+function Input({ label, type, placeholder, value, onChange, labelStyle, inputStyle, onBlur }) {
   // useMemo를 사용해서 input 요소마다 고유한 id를 한 번만 생성한다.
   // Math.random()을 사용해 무작위 문자열을 만든 후, toString(36)으로 문자열로 변환하고
   // substring(2, 15)을 사용해 13자리 정도의 랜덤 문자열을 만든다.
@@ -42,6 +43,7 @@ function Input({ label, type, placeholder, value, onChange, labelStyle, inputSty
         placeholder={placeholder} // placeholder 텍스트 설정
         value={value} // 현재 값 표시
         onChange={onChange} // 입력값 변경 시 실행할 함수
+        onBlur={onBlur} // 입력창 포커스 해제 시 실행할 함수
         className={cn(
           // 기본 입력창 스타일
           'w-full py-2 px-[10px] border border-black rounded-sm',

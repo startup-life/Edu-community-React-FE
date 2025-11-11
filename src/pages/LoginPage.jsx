@@ -4,9 +4,12 @@ import Button from '../components/Button';
 import Header from '../components/Header';
 import Input from '../components/Input';
 
-// React에서 useState 훅을 import한다.
-// useState는 컴포넌트 내부에서 상태(state)를 관리하기 위한 훅이다.
-import { useState } from 'react';
+// React의 useState, useEffect 훅을 import한다.
+// useState는 상태를 관리하고, useEffect는 상태나 값이 변경될 때 부수 효과를 처리한다.
+import { useEffect, useState } from 'react';
+
+// 이메일과 비밀번호 유효성 검사를 위한 유틸리티 함수를 import한다.
+import { validEmail } from '../utils/validation';
 
 // LoginPage 컴포넌트를 정의한다.
 function LoginPage() {
@@ -18,9 +21,50 @@ function LoginPage() {
   // 비밀번호 입력값을 관리한다.
   const [password, setPassword] = useState('');
 
-  // 로그인 버튼 활성화 여부를 제어하는 상태
-  // true이면 로그인 버튼이 비활성화(disabled) 상태가 된다.
+  // 로그인 버튼의 활성화 여부를 제어하는 상태.
+  // true이면 로그인 버튼이 비활성화(disabled) 된다.
   const [isLogin, setIsLogin] = useState(true);
+
+  // 입력 오류 메시지를 표시하기 위한 상태.
+  // 올바르지 않은 이메일일 때 에러 문구를 보여준다.
+  const [errorText, setErrorText] = useState(null);
+
+  // 이메일 입력창에서 포커스가 빠져나갈 때(onBlur) 실행되는 핸들러 함수
+  // 입력값이 비어있거나 형식이 잘못된 경우 에러 메시지를 설정한다.
+  // 이메일이 올바른 형식일 경우 에러 메시지를 제거한다.
+  const handleEmailBlur = () => {
+    if (email.trim() === '') {
+      // 공백이거나 아무것도 입력되지 않았을 때
+      setErrorText('이메일을 입력하세요.');
+    } else if (!validEmail(email)) {
+      // 이메일 형식이 올바르지 않을 때
+      setErrorText('*올바른 이메일 주소 형식을 입력해주세요. (예: example@example.com)');
+    } else {
+      // 올바른 이메일일 경우 오류 초기화
+      setErrorText(null);
+    }
+  };
+
+  // useEffect 훅을 이용해 상태 변화에 따라 로그인 버튼 활성화 여부를 제어한다.
+  // 의존성 배열 [email, password, errorText]가 변경될 때마다 실행된다.
+  useEffect(() => {
+    // 에러가 존재하면 로그인 버튼은 비활성화 상태로 유지한다.
+    if (errorText) {
+      setIsLogin(true);
+      return;
+    }
+    // 이메일, 비밀번호가 공백이면 로그인 버튼을 비활성화한다.
+    if (email.trim() === '' || password.trim() === '') {
+      setIsLogin(true);
+      return;
+    }
+
+    // 이메일이 유효할 떄 로그인 버튼 활성화
+    if (validEmail(email)) {
+      setIsLogin(false);
+      return;
+    }
+  }, [email, password, errorText]);
 
   // JSX 반환 (렌더링 영역)
   return (
@@ -46,26 +90,35 @@ function LoginPage() {
 
         {/* 입력 영역 전체를 감싸는 section */}
         <section className="flex flex-col gap-18 px-2">
-          {/* 이메일과 비밀번호 입력 영역 */}
-          <article className="flex flex-col gap-8">
-            {/* 이메일 입력 필드 */}
-            <Input
-              label="이메일" // 라벨 텍스트
-              type="email" // HTML input 타입(email)
-              placeholder="이메일을 입력하세요" // 안내 문구
-              value={email} // 현재 상태값
-              onChange={(e) => setEmail(e.target.value)} // 입력 시 상태 업데이트
-            />
+          <div className="flex flex-col gap-2">
+            {/* 이메일과 비밀번호 입력 영역 */}
+            <article className="flex flex-col gap-8">
+              {/* 이메일 입력 필드 */}
+              {/* onBlur={handleEmailBlur} 
+                  → 사용자가 입력창에서 포커스를 잃을 때 실행된다.
+                  → 입력된 이메일 형식을 검사해 올바르지 않으면 오류 메시지를 표시한다. */}
+              <Input
+                label="이메일" // 라벨 텍스트
+                type="email" // HTML input 타입(email)
+                placeholder="이메일을 입력하세요" // 안내 문구
+                value={email} // 현재 상태값
+                onChange={(e) => setEmail(e.target.value)} // 입력 시 상태 업데이트
+                onBlur={handleEmailBlur} // 포커스가 빠질 때 유효성 검사 실행
+              />
 
-            {/* 비밀번호 입력 필드 */}
-            <Input
-              label="비밀번호"
-              type="password"
-              placeholder="비밀번호를 입력하세요"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </article>
+              {/* 비밀번호 입력 필드 */}
+              <Input
+                label="비밀번호"
+                type="password"
+                placeholder="비밀번호를 입력하세요"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </article>
+
+            {/* 에러 메시지 표시 영역 */}
+            {errorText && <p className="text-red-500 text-xs pl-2">{errorText}</p>}
+          </div>
 
           {/* 버튼 영역 */}
           <article>
