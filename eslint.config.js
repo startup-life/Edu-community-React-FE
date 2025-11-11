@@ -91,6 +91,9 @@ export default defineConfig([
 
       // React 17 이상에서는 JSX를 사용할 때 React를 import할 필요가 없으므로 비활성화한다.
       'react/react-in-jsx-scope': 'off',
+
+      // prop-types 관련 규칙 제거
+      'react/prop-types': 'off',
     },
   },
 ]);
