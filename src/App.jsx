@@ -1,13 +1,8 @@
 import './App.css';
-import BodyLayout from './layout/BodyLayout';
-import LoginPage from './Pages/LoginPage';
+import AppRouter from './routes';
 
 function App() {
-  return (
-    <BodyLayout>
-      <LoginPage />
-    </BodyLayout>
-  );
+  return <AppRouter />;
 }
 
 export default App;
