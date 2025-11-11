@@ -103,6 +103,9 @@ function LoginPage() {
 
     // TODO : 메인 페이지로 이동
   };
+  const handleFocus = () => {
+    setErrorText(null);
+  };
 
   // JSX 반환 (렌더링 영역)
   return (
@@ -142,6 +145,7 @@ function LoginPage() {
                 value={email} // 현재 상태값
                 onChange={(e) => setEmail(e.target.value)} // 입력 시 상태 업데이트
                 onBlur={handleEmailBlur} // 포커스가 빠질 때 유효성 검사 실행
+                onFocus={handleFocus} // 포커스 시 오류 메시지 초기화
               />
 
               {/* 비밀번호 입력 필드 */}
@@ -151,6 +155,7 @@ function LoginPage() {
                 placeholder="비밀번호를 입력하세요"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={handleFocus} // 포커스 시 오류 메시지 초기화
               />
             </article>
 
