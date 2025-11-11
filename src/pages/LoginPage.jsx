@@ -85,7 +85,7 @@ function LoginPage() {
 
     // 로그인 요청이 실패(result.ok === false)한 경우
     // 사용자에게 오류 메시지를 표시하고 함수 실행을 중단한다.
-    if (!result.ok || data.status !== 200) {
+    if (!result.ok) {
       setErrorText('*입력하신 계정 정보가 정확하지 않았습니다.');
       return;
     }
