@@ -1,3 +1,4 @@
+import Button from '../components/Button';
 import Input from '../components/Input';
 import { useState } from 'react';
 
@@ -12,6 +13,7 @@ function LoginPage() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
+      <Button>Login</Button>
     </>
   );
 }
