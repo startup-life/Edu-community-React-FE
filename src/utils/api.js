@@ -1,5 +1,7 @@
 // 서버 주소와 쿠키 관련 유틸리티 함수 모음
 
+import { ROUTE_PATH } from '../routes/routePath';
+
 // 1. getServerUrl()
 // 현재 접속 중인 호스트명(window.location.hostname)을 기준으로
 // 로컬 환경(localhost)인지, 실제 서버 환경인지 구분하여 서버 URL을 반환한다.
@@ -76,4 +78,21 @@ export const serverSessionCheck = async () => {
   });
   // fetch 결과(Response 객체)를 그대로 반환
   return res;
+};
+
+export const authCheck = async () => {
+  const HTTP_OK = 200;
+  const session = getCookie('session');
+  if (session === undefined) {
+    location.href = ROUTE_PATH.LOGIN;
+  }
+
+  // const data = await serverSessionCheck();
+  const response = await serverSessionCheck();
+  if (!response || response.status !== HTTP_OK) {
+    deleteCookie('session');
+    deleteCookie('userId');
+    location.href = ROUTE_PATH.LOGIN;
+  }
+  return response;
 };

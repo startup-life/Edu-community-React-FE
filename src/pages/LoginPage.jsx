@@ -103,8 +103,8 @@ function LoginPage() {
     // session: 세션 토큰(로그인 상태 유지용)
     // userId: 사용자 식별용
     // 14: 쿠키 만료일(14일 동안 유지)
-    setCookie('session', data.sessionId, 14);
-    setCookie('userId', data.userId, 14);
+    setCookie('session', data.data.sessionId, 14);
+    setCookie('userId', data.data.userId, 14);
 
     // 로그인 성공 후 메인 페이지로 이동
     navigate(ROUTE_PATH.HOME);
