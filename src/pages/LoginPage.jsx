@@ -129,7 +129,7 @@ function LoginPage() {
         - gap-16: 내부 요소 간 간격 4rem
         - py-4: 위아래 패딩 1rem
       */}
-      <div className="min-w-72 max-w-sm mx-auto flex flex-col gap-16 py-4">
+      <div className="min-w-72 max-w-sm mx-auto flex flex-col gap-16 py-4 w-full">
         {/* 제목 영역 */}
         <h1 className="text-3xl font-bold text-center">로그인</h1>
 

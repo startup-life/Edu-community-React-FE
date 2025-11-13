@@ -16,6 +16,7 @@ import cn from 'classnames';
 // inputStyle: 입력창에 추가로 적용할 클래스
 // onBlur: 입력창 포커스 해제 시 실행할 함수
 // onFocus: 입력창 포커스 시 실행할 함수
+// errorText: 입력창 오류 메시지
 function Input({
   label,
   type,
@@ -26,6 +27,7 @@ function Input({
   inputStyle,
   onBlur,
   onFocus,
+  errorText,
 }) {
   // useMemo를 사용해서 input 요소마다 고유한 id를 한 번만 생성한다.
   // Math.random()을 사용해 무작위 문자열을 만든 후, toString(36)으로 문자열로 변환하고
@@ -37,7 +39,8 @@ function Input({
   return (
     // flex-col: 세로 방향 정렬
     // gap-2: 내부 요소 사이 간격을 0.5rem(8px)로 설정
-    <div className="flex flex-col gap-2">
+    // relative: 상대 위치 지정
+    <div className="flex flex-col gap-2 relative">
       {/* label이 존재할 경우에만 렌더링 */}
       {label && (
         // htmlFor 속성은 label 클릭 시 연결된 input으로 포커스가 이동하게 한다.
@@ -67,6 +70,9 @@ function Input({
           inputStyle
         )}
       />
+      {errorText && (
+        <p className="text-red-500 text-xs pl-2 absolute -bottom-4.5 left-0">{errorText}</p>
+      )}
     </div>
   );
 }
