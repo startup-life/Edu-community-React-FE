@@ -106,7 +106,8 @@ function LoginPage() {
     setCookie('session', data.sessionId, 14);
     setCookie('userId', data.userId, 14);
 
-    // TODO : 메인 페이지로 이동
+    // 로그인 성공 후 메인 페이지로 이동
+    navigate(ROUTE_PATH.HOME);
   };
   const handleFocus = () => {
     setErrorText(null);
