@@ -16,7 +16,8 @@ import cn from 'classnames';
 // inputStyle: 입력창에 추가로 적용할 클래스
 // onBlur: 입력창 포커스 해제 시 실행할 함수
 // onFocus: 입력창 포커스 시 실행할 함수
-// errorText: 입력창 오류 메시지
+// errorText: 입력값이 유효하지 않을 때 화면에 표시할 오류 메시지 문자열
+//            (null이면 표시되지 않고, 문자열이면 빨간색 경고 텍스트로 렌더링된다)
 function Input({
   label,
   type,
@@ -38,8 +39,8 @@ function Input({
   // JSX 반환
   return (
     // flex-col: 세로 방향 정렬
-    // gap-2: 내부 요소 사이 간격을 0.5rem(8px)로 설정
-    // relative: 상대 위치 지정
+    // gap-2: 내부 요소 사이 간격 설정
+    // relative: 에러 메시지를 input 바로 아래에 절대 위치시킬 때 필요
     <div className="flex flex-col gap-2 relative">
       {/* label이 존재할 경우에만 렌더링 */}
       {label && (
@@ -55,23 +56,24 @@ function Input({
         id={id} // 위에서 생성한 고유한 id를 연결
         type={type} // 입력 타입 설정
         placeholder={placeholder} // placeholder 텍스트 설정
-        value={value} // 현재 값 표시
+        value={type === 'file' ? undefined : value} // type=file일 때는 value를 넣지 않음
         onChange={onChange} // 입력값 변경 시 실행할 함수
         onBlur={onBlur} // 입력창 포커스 해제 시 실행할 함수
         onFocus={onFocus} // 입력창 포커스 시 실행할 함수
         className={cn(
-          // 기본 입력창 스타일
-          'w-full py-2 px-[10px] border border-black rounded-sm',
-          // 글자 관련 스타일
-          'text-sm text-black',
-          // 포커스 시 파란색 테두리로 변경
-          'focus:outline-none focus:border-blue-700',
-          // 사용자 지정 스타일 추가
-          inputStyle
+          'w-full py-2 px-[10px] border border-black rounded-sm', // 기본 스타일
+          'text-sm text-black', // 텍스트 스타일
+          'focus:outline-none focus:border-blue-700', // 포커스 시 테두리 색 변경
+          inputStyle // 외부에서 전달받는 추가 스타일 적용
         )}
       />
+
+      {/* 에러 텍스트 표시 영역 */}
+      {/* errorText가 null이 아니면 에러 메시지를 렌더링한다. */}
+      {/* absolute + top-full + mt-0.5 를 사용해 input 바로 아래에 위치를 고정하고,
+          text-red-500으로 빨간색으로 표시하여 사용자에게 오류를 명확히 보여준다. */}
       {errorText && (
-        <p className="text-red-500 text-xs pl-2 absolute -bottom-4.5 left-0">{errorText}</p>
+        <p className="text-red-500 text-xs pl-2 absolute top-full mt-0.5 left-0">{errorText}</p>
       )}
     </div>
   );
