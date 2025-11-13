@@ -34,7 +34,7 @@ function Header({ text, leftButton, rightButton }) {
       {/* 왼쪽 버튼 영역 */}
       {/* w-10, h-10: 너비와 높이 2.5rem (40px) */}
       {/* 내부에 leftButton이 전달되면 해당 요소가 렌더링된다. */}
-      <div className="w-10 h-10">{rightButton}</div>
+      <div className="w-10 h-10">{leftButton}</div>
 
       {/* 중앙 텍스트 영역 */}
       {/* text-3xl: 글자 크기 (약 1.875rem) */}
@@ -45,7 +45,7 @@ function Header({ text, leftButton, rightButton }) {
       {/* 오른쪽 버튼 영역 */}
       {/* w-10, h-10 크기를 동일하게 맞춰 양쪽 균형을 유지한다. */}
       {/* 내부에 rightButton이 전달되면 해당 요소가 렌더링된다. */}
-      <div className="w-10 h-10">{leftButton}</div>
+      <div className="w-10 h-10">{rightButton}</div>
     </header>
   );
 }
