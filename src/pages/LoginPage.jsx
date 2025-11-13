@@ -12,9 +12,14 @@ import { useEffect, useState } from 'react';
 import { validEmail } from '../utils/validation';
 import { userLogin } from '../api/login';
 import { setCookie } from '../utils/api';
+import { useNavigate } from 'react-router-dom';
+import { ROUTE_PATH } from '../routes/routePath';
 
 // LoginPage 컴포넌트를 정의한다.
 function LoginPage() {
+  // 라우터 이동을 위한 함수를 import한다.
+  const navigate = useNavigate();
+
   // email 상태와 setEmail 함수를 정의한다.
   // 사용자가 입력창에 이메일을 입력할 때마다 상태가 업데이트된다.
   const [email, setEmail] = useState('');
@@ -172,7 +177,7 @@ function LoginPage() {
 
             {/* 회원가입 버튼 */}
             {/* buttonStyle 속성을 통해 버튼 배경색을 흰색으로 오버라이드한다. */}
-            <Button buttonStyle="bg-white">
+            <Button buttonStyle="bg-white" onClick={() => navigate(ROUTE_PATH.SIGNUP)}>
               <p className="text-black font-normal">회원가입</p>
             </Button>
           </article>

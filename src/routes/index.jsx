@@ -14,6 +14,7 @@ import { ROUTE_PATH } from './routePath';
 import BodyLayout from '../Layout/BodyLayout';
 import LoginPage from '../Pages/LoginPage';
 import HomePage from '../pages/HomePage';
+import SignupPage from '../pages/SignupPage';
 
 /**
  * ProtectedRoute
@@ -56,6 +57,10 @@ const router = createBrowserRouter([
       {
         path: ROUTE_PATH.LOGIN, // 로그인 페이지 경로
         element: <LoginPage />, // 인증이 필요 없는 페이지
+      },
+      {
+        path: ROUTE_PATH.SIGNUP, // 회원가입 페이지 경로
+        element: <SignupPage />, // 인증이 필요 없는 페이지
       },
     ],
   },
