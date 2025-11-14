@@ -30,6 +30,7 @@ import { validEmail, validNickname, validPassword } from '../utils/validation';
 // - fileUpload: 프로필 이미지 파일 업로드
 // - userSignup: 최종 회원가입 요청
 import { checkEmail, checkNickname, fileUpload, userSignup } from '../api/signup';
+import HeaderBackButton from '../components/HeaderBackButton';
 
 // 비밀번호 입력시 허용할 최대 길이 상수입니다.
 // 이렇게 상수로 빼두면 나중에 요구사항이 바뀌었을 때 이 값만 수정하면 됩니다.
@@ -340,16 +341,7 @@ const SignupPage = () => {
         // 헤더 가운데에 보여줄 텍스트
         text="커뮤니티"
         // 헤더 왼쪽에 보여줄 버튼 요소
-        leftButton={
-          // 버튼을 클릭하면 로그인 페이지로 이동
-          <button onClick={() => navigate(ROUTE_PATH.LOGIN)} className="cursor-pointer">
-            {/* 이미지 태그로 뒤로가기 아이콘을 보여줍니다.
-               - src: 이미지 파일 경로
-               - alt: 시각장애인용 스크린 리더를 위한 대체 텍스트
-               - w-full, h-full: 부모 요소 크기에 맞게 이미지 크기 설정 (Tailwind 클래스) */}
-            <img src="/navigate_before.svg" alt="뒤로가기" className="w-full h-full" />
-          </button>
-        }
+        leftButton={<HeaderBackButton targetPath={ROUTE_PATH.LOGIN} />}
       />
 
       {/* 메인 콘텐츠 영역: 가운데 정렬된 카드 형태 레이아웃 */}

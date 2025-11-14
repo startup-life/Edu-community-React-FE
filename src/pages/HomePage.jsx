@@ -5,6 +5,7 @@ import { getPosts } from '../api/board';
 import Button from '../components/Button';
 import { useNavigate } from 'react-router-dom';
 import BoardItem from '../components/BoardItem';
+import HeaderButton from '../components/HeaderButton';
 
 // 프로필 이미지가 없는 사용자에게 보여줄 기본 이미지 경로
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
@@ -54,10 +55,7 @@ export default function HomePage() {
       <Header
         text="Community"
         rightButton={
-          // 오른쪽 버튼: 사용자 프로필 이미지 클릭 영역
-          <button>
-            <img src={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} alt="profile" />
-          </button>
+          <HeaderButton imagePath={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} />
         }
       />
 
