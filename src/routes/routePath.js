@@ -5,4 +5,5 @@ export const ROUTE_PATH = {
   SIGNUP: '/signup',
   USER_INFO_EDIT: '/user-info-edit',
   USER_PASSWORD_EDIT: '/user-password-edit',
+  BOARD_VIEW: '/board/:id', // 동적 파라미터 :id 추가
 };

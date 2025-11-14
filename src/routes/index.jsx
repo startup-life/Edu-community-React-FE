@@ -15,6 +15,7 @@ import BodyLayout from '../Layout/BodyLayout';
 import LoginPage from '../Pages/LoginPage';
 import HomePage from '../pages/HomePage';
 import SignupPage from '../pages/SignupPage';
+import BoardViewPage from '../pages/BoardViewPage';
 
 /**
  * ProtectedRoute
@@ -61,6 +62,14 @@ const router = createBrowserRouter([
       {
         path: ROUTE_PATH.SIGNUP, // 회원가입 페이지 경로
         element: <SignupPage />, // 인증이 필요 없는 페이지
+      },
+      {
+        path: ROUTE_PATH.BOARD_VIEW, // 보드 상세 페이지 경로 (/board/:id)
+        element: (
+          <ProtectedRoute>
+            <BoardViewPage />
+          </ProtectedRoute>
+        ),
       },
     ],
   },
