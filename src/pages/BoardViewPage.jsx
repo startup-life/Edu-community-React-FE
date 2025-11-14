@@ -119,7 +119,7 @@ function BoardViewPage() {
   }
 
   return (
-    <>
+    <div className="overflow-y-auto h-full">
       {/* 상단 고정 헤더 */}
       <Header text="커뮤니티" leftButton={<HeaderBackButton />} rightButton={<HeaderButton />} />
 
@@ -232,7 +232,7 @@ function BoardViewPage() {
           ))}
         </article>
       </section>
-    </>
+    </div>
   );
 }
 
