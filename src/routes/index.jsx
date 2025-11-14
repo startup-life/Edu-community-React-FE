@@ -18,6 +18,7 @@ import SignupPage from '../pages/SignupPage';
 import BoardViewPage from '../pages/BoardViewPage';
 import BoardEditPage from '../pages/BoardWritePage';
 import BoardWritePage from '../pages/BoardWritePage';
+import UserModify from '../pages/UserModify';
 
 /**
  * ProtectedRoute
@@ -86,6 +87,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BoardEditPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: ROUTE_PATH.USER_INFO_EDIT, // 회원정보 수정 페이지 경로 (/user-info-edit)
+        element: (
+          <ProtectedRoute>
+            <UserModify />
           </ProtectedRoute>
         ),
       },
