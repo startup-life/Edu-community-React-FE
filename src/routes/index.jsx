@@ -19,6 +19,7 @@ import BoardViewPage from '../pages/BoardViewPage';
 import BoardEditPage from '../pages/BoardWritePage';
 import BoardWritePage from '../pages/BoardWritePage';
 import UserModify from '../pages/UserModify';
+import PasswordModify from '../pages/PasswordModify';
 
 /**
  * ProtectedRoute
@@ -95,6 +96,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <UserModify />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: ROUTE_PATH.USER_PASSWORD_EDIT, // 비밀번호 수정 페이지 경로 (/password-modify)
+        element: (
+          <ProtectedRoute>
+            <PasswordModify />
           </ProtectedRoute>
         ),
       },
