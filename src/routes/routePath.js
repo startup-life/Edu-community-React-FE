@@ -7,4 +7,5 @@ export const ROUTE_PATH = {
   USER_PASSWORD_EDIT: '/user-password-edit',
   BOARD_VIEW: '/board/:id', // 동적 파라미터 :id 추가
   BOARD_EDIT: '/board/:id/edit', // 동적 파라미터 :id 추가
+  BOARD_WRITE: '/board/write',
 };

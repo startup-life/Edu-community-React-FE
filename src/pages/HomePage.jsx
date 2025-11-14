@@ -6,6 +6,7 @@ import Button from '../components/Button';
 import { useNavigate } from 'react-router-dom';
 import BoardItem from '../components/BoardItem';
 import HeaderButton from '../components/HeaderButton';
+import { ROUTE_PATH } from '../routes/routePath';
 
 // 프로필 이미지가 없는 사용자에게 보여줄 기본 이미지 경로
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
@@ -72,8 +73,7 @@ export default function HomePage() {
           {/* 게시글 작성 페이지 이동 버튼 */}
           <Button
             buttonStyle="px-8 py-2 w-fit! rounded-full! text-normal ml-auto"
-            // TODO: 나중에 실제 게시글 작성 페이지로 이동하도록 수정
-            onClick={() => navigate('/')}
+            onClick={() => navigate(ROUTE_PATH.BOARD_WRITE)}
           >
             게시글 작성
           </Button>

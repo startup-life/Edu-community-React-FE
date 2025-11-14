@@ -16,7 +16,8 @@ import LoginPage from '../Pages/LoginPage';
 import HomePage from '../pages/HomePage';
 import SignupPage from '../pages/SignupPage';
 import BoardViewPage from '../pages/BoardViewPage';
-import BoardEditPage from '../pages/BoardEditPage';
+import BoardEditPage from '../pages/BoardWritePage';
+import BoardWritePage from '../pages/BoardWritePage';
 
 /**
  * ProtectedRoute
@@ -69,6 +70,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BoardViewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: ROUTE_PATH.BOARD_WRITE, // 보드 작성 페이지 경로 (/board/write)
+        element: (
+          <ProtectedRoute>
+            <BoardWritePage />
           </ProtectedRoute>
         ),
       },

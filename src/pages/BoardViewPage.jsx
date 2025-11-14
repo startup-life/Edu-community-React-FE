@@ -167,7 +167,7 @@ function BoardViewPage() {
                     if (!confirmDelete) return;
 
                     deletePost(boardData?.post_id).then((res) => {
-                      if (res.ok) navigate(ROUTE_PATH.BOARD);
+                      if (res.ok) navigate(ROUTE_PATH.HOME, { replace: true });
                     });
                   }}
                   buttonStyle={
