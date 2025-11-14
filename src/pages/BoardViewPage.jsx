@@ -152,6 +152,7 @@ function BoardViewPage() {
               <div className="flex flex-row gap-1 items-center ml-auto">
                 {/* 수정 버튼 (기능은 나중에 추가 가능) */}
                 <Button
+                  onClick={() => navigate(ROUTE_PATH.BOARD_EDIT.replace(':id', id))}
                   buttonStyle={
                     'w-fit! bg-white text-gray-600! border! border-gray-600! h-7 py-1! rounded-md!'
                   }
