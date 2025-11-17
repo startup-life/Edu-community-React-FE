@@ -1,14 +1,14 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect, useMemo, useState, memo } from 'react';
-import Header from '../components/Header';
-import HeaderBackButton from '../components/HeaderBackButton';
-import HeaderButton from '../components/HeaderButton';
+import { useCallback, useEffect, useMemo, useState, memo } from 'react';
+import Header from '../components/Header.jsx';
+import HeaderBackButton from '../components/HeaderBackButton.jsx';
+import HeaderButton from '../components/HeaderButton.jsx';
 import { deletePost, getComments, getPost, writeComment } from '../api/board';
 import { authCheck, getServerUrl } from '../utils/api';
 import { padTo2Digits } from '../utils/utils';
-import Textarea from '../components/Textarea';
-import Button from '../components/Button';
-import CommentItem from '../components/CommentItem';
+import Textarea from '../components/Textarea.jsx';
+import Button from '../components/Button.jsx';
+import CommentItem from '../components/CommentItem.jsx';
 import { ROUTE_PATH } from '../routes/routePath';
 
 // 프로필 이미지가 없으면 사용되는 기본 이미지
@@ -64,6 +64,19 @@ function BoardViewPage() {
     )}`;
   }, [boardData?.created_at]);
 
+  // 수정/삭제 핸들러 참조 안정화
+  const handleEdit = useCallback(() => {
+    navigate(ROUTE_PATH.BOARD_EDIT.replace(':id', id));
+  }, [navigate, id]);
+
+  const handleDelete = useCallback(() => {
+    const confirmDelete = window.confirm('정말 삭제하시겠습니까?');
+    if (!confirmDelete) return;
+    deletePost(boardData?.post_id).then((res) => {
+      if (res.ok) navigate(ROUTE_PATH.HOME, { replace: true });
+    });
+  }, [boardData?.post_id, navigate]);
+
   // 댓글 아이템 배열 메모이제이션
   const commentItems = useMemo(
     () =>
@@ -115,12 +128,11 @@ function BoardViewPage() {
     - writeComment(post_id, comment)를 호출하여 서버에 등록 요청
     - 성공하면 navigate(0)으로 페이지 새로고침 → 최신 댓글 목록 반영
   */
-  const addComment = async () => {
+  const addComment = useCallback(async () => {
     if (comment.trim() === '') return;
-
     const res = await writeComment(boardData?.post_id, comment);
     if (res.ok) navigate(0);
-  };
+  }, [boardData?.post_id, comment, navigate]);
 
   /*
     boardData가 null이면 아직 API 호출 중 → 화면 렌더링하지 않음
@@ -160,7 +172,7 @@ function BoardViewPage() {
               <div className="flex flex-row gap-1 items-center ml-auto">
                 {/* 수정 버튼 (기능은 나중에 추가 가능) */}
                 <Button
-                  onClick={() => navigate(ROUTE_PATH.BOARD_EDIT.replace(':id', id))}
+                  onClick={handleEdit}
                   buttonStyle={
                     'w-fit! bg-white text-gray-600! border! border-gray-600! h-7 py-1! rounded-md!'
                   }
@@ -170,14 +182,7 @@ function BoardViewPage() {
 
                 {/* 삭제 버튼 */}
                 <Button
-                  onClick={() => {
-                    const confirmDelete = window.confirm('정말 삭제하시겠습니까?');
-                    if (!confirmDelete) return;
-
-                    deletePost(boardData?.post_id).then((res) => {
-                      if (res.ok) navigate(ROUTE_PATH.HOME, { replace: true });
-                    });
-                  }}
+                  onClick={handleDelete}
                   buttonStyle={
                     'w-fit! bg-white text-gray-600! border! border-gray-600! h-7 py-1! rounded-md!'
                   }

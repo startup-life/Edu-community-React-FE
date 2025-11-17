@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import Header from '../components/Header';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Header from '../components/Header.jsx';
 import { authCheck } from '../utils/api';
 import { getPosts } from '../api/board';
-import Button from '../components/Button';
+import Button from '../components/Button.jsx';
 import { useNavigate } from 'react-router-dom';
-import BoardItem from '../components/BoardItem';
-import HeaderButton from '../components/HeaderButton';
+import BoardItem from '../components/BoardItem.jsx';
+import HeaderButton from '../components/HeaderButton.jsx';
 import { ROUTE_PATH } from '../routes/routePath';
 
 // 프로필 이미지가 없는 사용자에게 보여줄 기본 이미지 경로
@@ -50,6 +50,11 @@ export default function HomePage() {
       });
   }, []); // [] 빈 배열 → 화면이 처음 렌더링될 때 한 번만 실행됨
 
+  // 작성 페이지 이동 핸들러를 참조 안정화
+  const handleGoWrite = useCallback(() => {
+    navigate(ROUTE_PATH.BOARD_WRITE);
+  }, [navigate]);
+
   // 헤더 우측 버튼은 이미지 경로가 바뀔 때만 다시 계산
   const headerRight = useMemo(
     () => <HeaderButton imagePath={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} />,
@@ -80,7 +85,7 @@ export default function HomePage() {
           {/* 게시글 작성 페이지 이동 버튼 */}
           <Button
             buttonStyle="px-8 py-2 w-fit! rounded-full! text-normal ml-auto"
-            onClick={() => navigate(ROUTE_PATH.BOARD_WRITE)}
+            onClick={handleGoWrite}
           >
             게시글 작성
           </Button>
