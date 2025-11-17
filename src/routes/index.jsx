@@ -12,14 +12,16 @@ import { ROUTE_PATH } from './routePath';
 
 // 공통 레이아웃 및 페이지 컴포넌트 import
 import BodyLayout from '../Layout/BodyLayout';
-import LoginPage from '../Pages/LoginPage';
+import LoginPage from '../pages/LoginPage';
 import HomePage from '../pages/HomePage';
 import SignupPage from '../pages/SignupPage';
 import BoardViewPage from '../pages/BoardViewPage';
-import BoardEditPage from '../pages/BoardWritePage';
 import BoardWritePage from '../pages/BoardWritePage';
 import UserModify from '../pages/UserModify';
 import PasswordModify from '../pages/PasswordModify';
+import LoginPageReducer from '../pages/LoginPageReducer';
+import SignupPageReducer from '../pages/SignupPageReducer';
+import BoardWritePageReducer from '../pages/BoardWritePageReducer';
 
 /**
  * ProtectedRoute
@@ -61,11 +63,11 @@ const router = createBrowserRouter([
       },
       {
         path: ROUTE_PATH.LOGIN, // 로그인 페이지 경로
-        element: <LoginPage />, // 인증이 필요 없는 페이지
+        element: <LoginPageReducer />, // 인증이 필요 없는 페이지 (Reducer 버전)
       },
       {
         path: ROUTE_PATH.SIGNUP, // 회원가입 페이지 경로
-        element: <SignupPage />, // 인증이 필요 없는 페이지
+        element: <SignupPageReducer />, // 인증이 필요 없는 페이지 (Reducer 버전)
       },
       {
         path: ROUTE_PATH.BOARD_VIEW, // 보드 상세 페이지 경로 (/board/:id)
@@ -79,7 +81,7 @@ const router = createBrowserRouter([
         path: ROUTE_PATH.BOARD_WRITE, // 보드 작성 페이지 경로 (/board/write)
         element: (
           <ProtectedRoute>
-            <BoardWritePage />
+            <BoardWritePageReducer />
           </ProtectedRoute>
         ),
       },
@@ -87,7 +89,7 @@ const router = createBrowserRouter([
         path: ROUTE_PATH.BOARD_EDIT, // 보드 수정 페이지 경로 (/board/:id/edit)
         element: (
           <ProtectedRoute>
-            <BoardEditPage />
+            <BoardWritePageReducer />
           </ProtectedRoute>
         ),
       },
@@ -104,6 +106,23 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PasswordModify />
+          </ProtectedRoute>
+        ),
+      },
+      // 레거시 비교용 경로 (옵션)
+      {
+        path: '/_legacy/login',
+        element: <LoginPage />,
+      },
+      {
+        path: '/_legacy/signup',
+        element: <SignupPage />,
+      },
+      {
+        path: '/_legacy/board/write',
+        element: (
+          <ProtectedRoute>
+            <BoardWritePage />
           </ProtectedRoute>
         ),
       },
