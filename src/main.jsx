@@ -2,9 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {/* 전역 회원정보를 제공하기 위해 App을 AuthProvider로 감싼다. */}
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </StrictMode>
 );

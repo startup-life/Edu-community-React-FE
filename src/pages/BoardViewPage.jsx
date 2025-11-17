@@ -4,12 +4,13 @@ import Header from '../components/Header.jsx';
 import HeaderBackButton from '../components/HeaderBackButton.jsx';
 import HeaderButton from '../components/HeaderButton.jsx';
 import { deletePost, getComments, getPost, writeComment } from '../api/board';
-import { authCheck, getServerUrl } from '../utils/api';
+import { getServerUrl } from '../utils/api';
 import { padTo2Digits } from '../utils/utils';
 import Textarea from '../components/Textarea.jsx';
 import Button from '../components/Button.jsx';
 import CommentItem from '../components/CommentItem.jsx';
 import { ROUTE_PATH } from '../routes/routePath';
+import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
 
 // 프로필 이미지가 없으면 사용되는 기본 이미지
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
@@ -34,15 +35,13 @@ const BoardCardView = memo(function BoardCardView({ title, value }) {
 function BoardViewPage() {
   const { id } = useParams(); // /board/:id 에서 id 값 추출
   const navigate = useNavigate();
+  const { user } = useAuth(); // Context에서 현재 로그인 사용자 정보 조회
 
   // 게시글 정보 상태
   const [boardData, setBoardData] = useState(null);
 
   // 댓글 목록 상태
   const [commentList, setCommentList] = useState([]);
-
-  // 로그인한 사용자 정보
-  const [userInfo, setUserInfo] = useState(null);
 
   // 댓글 입력값 상태 (Textarea)
   const [comment, setComment] = useState('');
@@ -81,27 +80,14 @@ function BoardViewPage() {
   const commentItems = useMemo(
     () =>
       commentList.map((comment) => (
-        <CommentItem key={comment.comment_id} {...comment} loggedInUserId={userInfo?.userId} />
+        <CommentItem key={comment.comment_id} {...comment} loggedInUserId={user?.userId} />
       )),
-    [commentList, userInfo?.userId]
+    [commentList, user?.userId]
   );
 
-  /*
-    useEffect → 페이지 로딩 시 API 호출
-    1) 로그인 유저 정보(authCheck)
-    2) 게시글 정보(getPost)
-    3) 댓글 목록(getComments)
-    - id가 바뀌면 다시 실행됨
-  */
+  // 페이지 로딩 시 게시글 정보와 댓글 목록을 불러온다.
   useEffect(() => {
-    // 1) 로그인한 사용자 정보 불러오기
-    authCheck()
-      .then((res) => res.json())
-      .then((data) => {
-        setUserInfo(data.data);
-      });
-
-    // 2) 특정 게시글 정보 불러오기
+    // 특정 게시글 정보 불러오기
     getPost(id)
       .then((res) => {
         if (!res.ok) throw new Error('게시글 정보를 불러오는데 실패했습니다.');
@@ -111,7 +97,7 @@ function BoardViewPage() {
         setBoardData(data.data);
       })
 
-      // 3) 게시글 댓글 목록 불러오기
+      // 게시글 댓글 목록 불러오기
       .then(() => getComments(id))
       .then((res) => {
         if (!res.ok) throw new Error('댓글 정보를 불러오는데 실패했습니다.');
@@ -162,13 +148,8 @@ function BoardViewPage() {
             {/* 작성 시간 표시 */}
             <p className="text-sm text-gray-500">{formattedCreated}</p>
 
-            {/*
-              본인 글인지 체크하여 수정/삭제 버튼 표시 여부 결정
-              - userInfo.userId : 로그인한 사용자 ID
-              - boardData.user_id : 게시글 작성자 ID
-              동일하면 본인 글이므로 수정/삭제 버튼 노출
-            */}
-            {Number(userInfo?.userId ?? -1) === boardData?.user_id && (
+            {/* 본인 글이면 수정/삭제 표시 */}
+            {Number(user?.userId ?? -1) === boardData?.user_id && (
               <div className="flex flex-row gap-1 items-center ml-auto">
                 {/* 수정 버튼 (기능은 나중에 추가 가능) */}
                 <Button

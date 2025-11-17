@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Header from '../components/Header.jsx';
-import { authCheck } from '../utils/api';
 import { getPosts } from '../api/board';
 import Button from '../components/Button.jsx';
 import { useNavigate } from 'react-router-dom';
 import BoardItem from '../components/BoardItem.jsx';
 import HeaderButton from '../components/HeaderButton.jsx';
 import { ROUTE_PATH } from '../routes/routePath';
+import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
 
 // 프로필 이미지가 없는 사용자에게 보여줄 기본 이미지 경로
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
@@ -14,35 +14,17 @@ const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
 export default function HomePage() {
   // 페이지 이동을 위한 훅
   const navigate = useNavigate();
-
-  // 현재 로그인한 사용자 정보
-  const [userInfo, setUserInfo] = useState(null);
+  const { user } = useAuth(); // Context에서 현재 로그인 사용자 정보 조회
 
   // 게시글 목록 데이터를 저장할 상태
   const [boardList, setBoardList] = useState([]);
 
   /* 
-    useEffect는 컴포넌트가 화면에 처음 나타날 때 실행된다.
-    여기서는:
-
-    1. authCheck() → 로그인 상태 확인
-       - 서버에서 "현재 로그인한 유저" 정보를 받아온다.
-       - 받아온 데이터를 userInfo 상태에 저장한다.
-
-    2. getPosts(0, 1000) → 게시글 목록 가져오기
-       - 첫 번째 페이지부터 최대 1000개의 게시물 데이터를 가져온다.
-       - 가져온 데이터를 boardList 상태에 저장한다.
-
-    둘 모두 비동기 API 요청이기 때문에 .then() 체인으로 순서대로 처리한다.
+    게시글 목록 가져오기
+    - 첫 번째 페이지부터 최대 1000개의 게시물 데이터를 가져와 상태에 저장한다.
   */
   useEffect(() => {
-    authCheck()
-      .then((res) => res.json())
-      .then((data) => {
-        // 로그인된 사용자 정보를 상태에 저장
-        setUserInfo(data.data);
-      })
-      .then(() => getPosts(0, 1000)) // 게시글 목록 요청
+    getPosts(0, 1000)
       .then((res) => res.json())
       .then((data) => {
         // 게시글 목록을 상태에 저장
@@ -57,8 +39,8 @@ export default function HomePage() {
 
   // 헤더 우측 버튼은 이미지 경로가 바뀔 때만 다시 계산
   const headerRight = useMemo(
-    () => <HeaderButton imagePath={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} />,
-    [userInfo?.profileImagePath]
+    () => <HeaderButton imagePath={user?.profileImagePath || DEFAULT_PROFILE_IMAGE} />,
+    [user?.profileImagePath]
   );
 
   // 게시글 리스트 요소는 목록이 바뀔 때만 다시 계산

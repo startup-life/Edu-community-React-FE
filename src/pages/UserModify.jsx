@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import Header from '../components/Header';
-import HeaderBackButton from '../components/HeaderBackButton';
-import HeaderButton from '../components/HeaderButton';
+import Header from '../components/Header.jsx';
+import HeaderBackButton from '../components/HeaderBackButton.jsx';
+import HeaderButton from '../components/HeaderButton.jsx';
 import { authCheck, getServerUrl } from '../utils/api';
-import Input from '../components/Input';
-import Button from '../components/Button';
+import Input from '../components/Input.jsx';
+import Button from '../components/Button.jsx';
 import { userDelete, userModify } from '../api/signup';
 import { useNavigate } from 'react-router-dom';
+import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
 
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
 
 function UserModify() {
   const navigate = useNavigate();
+  const auth = useAuth(); // 수정 성공 후 전역 사용자 정보 동기화에 사용
   const [data, setData] = useState(null);
   const [email, setEmail] = useState('');
   const [nickname, setNickname] = useState('');
@@ -38,6 +40,9 @@ function UserModify() {
     });
     if (response.ok) {
       alert('회원정보가 수정되었습니다.');
+      // 컨텍스트의 사용자 정보 최신화
+      // - 수정된 닉네임/프로필이 헤더 등 전역에서 즉시 반영되도록 갱신
+      await auth.refreshUser();
       navigate(0);
     } else {
       alert('회원정보 수정에 실패했습니다.');

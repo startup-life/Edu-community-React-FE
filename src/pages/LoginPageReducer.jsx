@@ -10,6 +10,7 @@ import { validEmail } from '../utils/validation';
 import { userLogin } from '../api/login';
 import { setCookie } from '../utils/api';
 import { ROUTE_PATH } from '../routes/routePath';
+import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
 
 // 리듀서에서 관리할 초기 상태
 // - email, password: 입력값
@@ -75,6 +76,7 @@ function isLoginDisabled(state) {
 
 export default function LoginPageReducer() {
   const navigate = useNavigate();
+  const auth = useAuth(); // 로그인 성공 후 전역 사용자 정보 동기화에 사용
   // useReducer 훅으로 상태(state)와 dispatch(액션 발행기)를 가져온다.
   const [state, dispatch] = useReducer(loginReducer, initialState);
 
@@ -96,6 +98,9 @@ export default function LoginPageReducer() {
       dispatch({ type: 'SUCCESS' });
       setCookie('session', data.data.sessionId, 14);
       setCookie('userId', data.data.userId, 14);
+      // 쿠키 저장 후 전역 사용자 정보 새로고침
+      // - 로그인 직후 헤더/페이지에서 최신 정보를 사용할 수 있도록 보장
+      await auth.refreshUser();
       navigate(ROUTE_PATH.HOME);
     } catch {
       dispatch({
