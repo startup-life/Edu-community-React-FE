@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import Header from '../components/Header.jsx';
 import { getPosts } from '../api/board';
 import Button from '../components/Button.jsx';
@@ -18,6 +18,12 @@ export default function HomePage() {
 
   // 게시글 목록 데이터를 저장할 상태
   const [boardList, setBoardList] = useState([]);
+  // 정렬 기준 상태
+  const [sortBy, setSortBy] = useState('latest');
+  // 화면에 표시할 리스트(정렬/필터 후)
+  const [viewList, setViewList] = useState([]);
+  // 전환 상태 훅: 무거운 업데이트(정렬 등)를 비긴급으로 처리하여 입력 반응성 유지
+  const [isPending, startTransition] = useTransition();
 
   /* 
     게시글 목록 가져오기
@@ -32,6 +38,30 @@ export default function HomePage() {
       });
   }, []); // [] 빈 배열 → 화면이 처음 렌더링될 때 한 번만 실행됨
 
+  // 정렬 로직
+  // - latest: 생성일 내림차순
+  // - likes : 좋아요 수 내림차순
+  // - hits  : 조회수 내림차순
+  const applySort = useCallback((list, key) => {
+    const next = [...(list || [])];
+    if (key === 'likes') {
+      next.sort((a, b) => (b.like ?? 0) - (a.like ?? 0));
+    } else if (key === 'hits') {
+      next.sort((a, b) => (b.hits ?? 0) - (a.hits ?? 0));
+    } else {
+      // latest (기본): created_at 기준 최신순
+      next.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    return next;
+  }, []);
+
+  // 게시글 목록 또는 정렬 기준이 바뀔 때, 무거운 정렬 작업을 전환으로 처리
+  useEffect(() => {
+    startTransition(() => {
+      setViewList(applySort(boardList, sortBy));
+    });
+  }, [boardList, sortBy, applySort, startTransition]);
+
   // 작성 페이지 이동 핸들러를 참조 안정화
   const handleGoWrite = useCallback(() => {
     navigate(ROUTE_PATH.BOARD_WRITE);
@@ -45,8 +75,8 @@ export default function HomePage() {
 
   // 게시글 리스트 요소는 목록이 바뀔 때만 다시 계산
   const boardItems = useMemo(
-    () => boardList.map((board) => <BoardItem key={board.post_id} {...board} />),
-    [boardList]
+    () => viewList.map((board) => <BoardItem key={board.post_id} {...board} />),
+    [viewList]
   );
 
   return (
@@ -71,6 +101,23 @@ export default function HomePage() {
           >
             게시글 작성
           </Button>
+
+          {/* 정렬 기준 선택 + 전환 상태 표시
+              - 정렬 기준 변경은 즉시 반영 (긴급)
+              - 실제 무거운 정렬은 전환(startTransition)으로 처리 → 입력 반응성 유지 */}
+          <div className="flex items-center gap-2">
+            <label className="text-sm">정렬</label>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="border border-gray-300 rounded text-sm px-2 py-1"
+            >
+              <option value="latest">최신순</option>
+              <option value="likes">좋아요순</option>
+              <option value="hits">조회수순</option>
+            </select>
+            {isPending && <p className="text-xs text-gray-500">정렬 중…</p>}
+          </div>
         </div>
 
         {/* 게시글 리스트 영역 */}
