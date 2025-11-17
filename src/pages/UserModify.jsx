@@ -8,12 +8,14 @@ import Button from '../components/Button.jsx';
 import { userDelete, userModify } from '../api/signup';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
+import useDialog from '../hooks/useDialog.js'; // 전역 다이얼로그(alert/confirm) 훅
 
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
 
 function UserModify() {
   const navigate = useNavigate();
   const auth = useAuth(); // 수정 성공 후 전역 사용자 정보 동기화에 사용
+  const dialog = useDialog(); // 전역 다이얼로그 사용
   const [data, setData] = useState(null);
   const [email, setEmail] = useState('');
   const [nickname, setNickname] = useState('');
@@ -39,25 +41,30 @@ function UserModify() {
       profileImagePath: profileImage,
     });
     if (response.ok) {
-      alert('회원정보가 수정되었습니다.');
+      await dialog.alert({ title: '알림', message: '회원정보가 수정되었습니다.' });
       // 컨텍스트의 사용자 정보 최신화
       // - 수정된 닉네임/프로필이 헤더 등 전역에서 즉시 반영되도록 갱신
       await auth.refreshUser();
       navigate(0);
     } else {
-      alert('회원정보 수정에 실패했습니다.');
+      await dialog.alert({ title: '알림', message: '회원정보 수정에 실패했습니다.' });
     }
   };
 
   const handleDelete = async () => {
     if (!data) return;
-    const confirm = window.confirm('정말 회원탈퇴하시겠습니까?');
-    if (!confirm) return;
+    const ok = await dialog.confirm({
+      title: '탈퇴 확인',
+      message: '정말 회원탈퇴하시겠습니까?',
+      okText: '탈퇴',
+      cancelText: '취소',
+    });
+    if (!ok) return;
     const response = await userDelete(data.userId);
     if (response.ok) {
-      alert('회원탈퇴가 완료되었습니다.');
+      await dialog.alert({ title: '알림', message: '회원탈퇴가 완료되었습니다.' });
     } else {
-      alert('회원탈퇴에 실패했습니다.');
+      await dialog.alert({ title: '알림', message: '회원탈퇴에 실패했습니다.' });
     }
   };
 

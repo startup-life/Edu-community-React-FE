@@ -11,6 +11,7 @@ import Button from '../components/Button.jsx';
 import CommentItem from '../components/CommentItem.jsx';
 import { ROUTE_PATH } from '../routes/routePath';
 import useAuth from '../hooks/useAuth.js'; // 전역 회원정보(Context) 접근 훅
+import useDialog from '../hooks/useDialog.js'; // 전역 다이얼로그(alert/confirm) 훅
 
 // 프로필 이미지가 없으면 사용되는 기본 이미지
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
@@ -36,6 +37,7 @@ function BoardViewPage() {
   const { id } = useParams(); // /board/:id 에서 id 값 추출
   const navigate = useNavigate();
   const { user } = useAuth(); // Context에서 현재 로그인 사용자 정보 조회
+  const dialog = useDialog(); // 전역 다이얼로그 API(alert/confirm)
 
   // 게시글 정보 상태
   const [boardData, setBoardData] = useState(null);
@@ -69,12 +71,19 @@ function BoardViewPage() {
   }, [navigate, id]);
 
   const handleDelete = useCallback(() => {
-    const confirmDelete = window.confirm('정말 삭제하시겠습니까?');
-    if (!confirmDelete) return;
-    deletePost(boardData?.post_id).then((res) => {
-      if (res.ok) navigate(ROUTE_PATH.HOME, { replace: true });
-    });
-  }, [boardData?.post_id, navigate]);
+    (async () => {
+      const ok = await dialog.confirm({
+        title: '삭제 확인',
+        message: '정말 삭제하시겠습니까?',
+        okText: '삭제',
+        cancelText: '취소',
+      });
+      if (!ok) return;
+      deletePost(boardData?.post_id).then((res) => {
+        if (res.ok) navigate(ROUTE_PATH.HOME, { replace: true });
+      });
+    })();
+  }, [boardData?.post_id, navigate, dialog]);
 
   // 댓글 아이템 배열 메모이제이션
   const commentItems = useMemo(

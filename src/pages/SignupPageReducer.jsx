@@ -11,6 +11,7 @@ import { ROUTE_PATH } from '../routes/routePath';
 import { validEmail, validNickname, validPassword } from '../utils/validation';
 import { checkEmail, checkNickname, fileUpload, userSignup } from '../api/signup';
 import useForm from '../hooks/useForm.js';
+import useDialog from '../hooks/useDialog.js'; // 전역 다이얼로그(alert/confirm) 훅
 
 const MAX_PASSWORD_LENGTH = 20;
 const HTTP_CREATED = 201;
@@ -19,6 +20,7 @@ export default function SignupPageReducer() {
   const navigate = useNavigate();
   // 파일 업로드 진행 상태(폼 제출과 별도)
   const [uploading, setUploading] = useState(false);
+  const dialog = useDialog(); // 전역 다이얼로그 사용
 
   // 동기 검증자
   // - 각 필드에 대해 "바로 검사 가능한 규칙"을 정의한다.
@@ -102,7 +104,10 @@ export default function SignupPageReducer() {
       if (response.status === HTTP_CREATED) {
         navigate(ROUTE_PATH.LOGIN);
       } else {
-        alert('회원가입에 실패 했습니다. 잠시 후 다시 시도해주세요.');
+        await dialog.alert({
+          title: '회원가입 실패',
+          message: '회원가입에 실패 했습니다. 잠시 후 다시 시도해주세요.',
+        });
       }
     },
   });
