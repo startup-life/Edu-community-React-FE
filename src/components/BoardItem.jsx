@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { padTo2Digits } from '../utils/utils';
 import { getServerUrl } from '../utils/api';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,6 +22,31 @@ function BoardItem({
   hits,
   profileImagePath,
 }) {
+  // created_at 값이 바뀔 때만 날짜 문자열을 다시 만든다.
+  const formattedDate = useMemo(() => {
+    const dateObj = new Date(created_at);
+    return `
+        ${dateObj.getFullYear()}-
+        ${padTo2Digits(dateObj.getMonth() + 1)}-
+        ${padTo2Digits(dateObj.getDate())} 
+        ${padTo2Digits(dateObj.getHours())}:
+        ${padTo2Digits(dateObj.getMinutes())}:
+        ${padTo2Digits(dateObj.getSeconds())}
+    `.replace(/\s+/g, '');
+  }, [created_at]);
+
+  /*
+    프로필 이미지 처리
+    profileImagePath가 null이면 기본 프로필 이미지로 대체한다.
+    null이 아니라면 서버 주소(getServerUrl)와 조합하여 실제 이미지 주소를 만든다.
+  */
+  const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
+  const imgPath = useMemo(
+    () =>
+      profileImagePath === null ? DEFAULT_PROFILE_IMAGE : `${getServerUrl()}${profileImagePath}`,
+    [profileImagePath]
+  );
+
   /* 
     필수 데이터가 하나라도 없으면 컴포넌트를 보여주지 않는다.
     (null 또는 undefined인 경우 렌더링하면 화면이 깨질 수 있기 때문)
@@ -35,32 +60,6 @@ function BoardItem({
   ) {
     return null;
   }
-
-  /*
-    날짜 포맷 변환 작업
-    서버에서 받은 날짜 형식(created_at)을 자바스크립트 Date 객체로 변환한 후,
-    YYYY-MM-DD hh:mm:ss 형태의 문자열로 다시 만들어서 화면에 표시한다.
-  */
-  const dateObj = new Date(created_at);
-
-  // padTo2Digits는 숫자를 두 자리로 맞춰주는 함수 (예: 3 → "03")
-  const formattedDate = `
-        ${dateObj.getFullYear()}-
-        ${padTo2Digits(dateObj.getMonth() + 1)}-
-        ${padTo2Digits(dateObj.getDate())} 
-        ${padTo2Digits(dateObj.getHours())}:
-        ${padTo2Digits(dateObj.getMinutes())}:
-        ${padTo2Digits(dateObj.getSeconds())}
-    `.replace(/\s+/g, ''); // 위 문자열 내 불필요한 공백 제거
-
-  /*
-    프로필 이미지 처리
-    profileImagePath가 null이면 기본 프로필 이미지로 대체한다.
-    null이 아니라면 서버 주소(getServerUrl)와 조합하여 실제 이미지 주소를 만든다.
-  */
-  const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
-  const imgPath =
-    profileImagePath === null ? DEFAULT_PROFILE_IMAGE : `${getServerUrl()}${profileImagePath}`;
 
   return (
     <Link to={`/board/${post_id}`}>
@@ -104,4 +103,4 @@ function BoardItem({
   );
 }
 
-export default BoardItem;
+export default React.memo(BoardItem);

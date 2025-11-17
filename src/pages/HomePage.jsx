@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from '../components/Header';
 import { authCheck } from '../utils/api';
 import { getPosts } from '../api/board';
@@ -50,15 +50,22 @@ export default function HomePage() {
       });
   }, []); // [] 빈 배열 → 화면이 처음 렌더링될 때 한 번만 실행됨
 
+  // 헤더 우측 버튼은 이미지 경로가 바뀔 때만 다시 계산
+  const headerRight = useMemo(
+    () => <HeaderButton imagePath={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} />,
+    [userInfo?.profileImagePath]
+  );
+
+  // 게시글 리스트 요소는 목록이 바뀔 때만 다시 계산
+  const boardItems = useMemo(
+    () => boardList.map((board) => <BoardItem key={board.post_id} {...board} />),
+    [boardList]
+  );
+
   return (
     <>
       {/* 상단 헤더 영역 */}
-      <Header
-        text="Community"
-        rightButton={
-          <HeaderButton imagePath={userInfo?.profileImagePath || DEFAULT_PROFILE_IMAGE} />
-        }
-      />
+      <Header text="Community" rightButton={headerRight} />
 
       {/* 화면 전체 레이아웃 */}
       <div className="flex flex-col h-[calc(100vh-64px)] px-2 pb-20">
@@ -81,11 +88,7 @@ export default function HomePage() {
 
         {/* 게시글 리스트 영역 */}
         <div className="flex-1 flex flex-col w-full overflow-y-auto gap-2 bg-gray-100">
-          {/* boardList 배열을 map으로 반복 렌더링하여 게시글 목록 표시 */}
-          {boardList.map((board) => (
-            /* BoardItem 컴포넌트에 게시글 정보를 props로 전달 */
-            <BoardItem key={board.post_id} {...board} />
-          ))}
+          {boardItems}
         </div>
       </div>
     </>

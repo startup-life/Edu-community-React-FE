@@ -51,4 +51,4 @@ function Header({ text, leftButton, rightButton }) {
 }
 
 // 다른 파일에서 import하여 사용할 수 있도록 export 한다.
-export default Header;
+export default React.memo(Header);

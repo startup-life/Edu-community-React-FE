@@ -1,9 +1,9 @@
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteComment, updateComment } from '../api/board';
 import { getServerUrl } from '../utils/api';
 import { padTo2Digits } from '../utils/utils';
 import Button from './Button';
-import { useState } from 'react';
 import Textarea from './Textarea';
 
 // 프로필 이미지가 없을 때 보여줄 기본 이미지 경로
@@ -51,26 +51,18 @@ function CommentItem({
   // 초기값은 기존 댓글 내용(comment_content)
   const [editedComment, setEditedComment] = useState(comment_content);
 
-  /*
-    created_at 문자열을 Date 객체로 변환
-    - 예: "2024-01-02 04:22:10" 같은 문자열을 날짜 객체로 변환한다.
-  */
-  const date = new Date(created_at);
-
-  /*
-    화면에 표시할 날짜 형태로 포맷팅
-    YYYY-MM-DD hh:mm:ss 형식으로 만든다.
-    padTo2Digits: 숫자를 항상 두 자리로 맞추는 유틸 함수
-      예: 3 → "03", 12 → "12"
-  */
-  const formattedDate = `
+  // created_at 값이 바뀔 때만 날짜 문자열을 다시 만든다.
+  const formattedDate = useMemo(() => {
+    const date = new Date(created_at);
+    return `
     ${date.getFullYear()}-
     ${padTo2Digits(date.getMonth() + 1)}-
     ${padTo2Digits(date.getDate())}
     ${padTo2Digits(date.getHours())}:
     ${padTo2Digits(date.getMinutes())}:
     ${padTo2Digits(date.getSeconds())}
-  `.replace(/\s+/g, ''); // 공백 제거
+  `.replace(/\s+/g, '');
+  }, [created_at]);
 
   /*
     saveComment 함수
@@ -190,4 +182,4 @@ function CommentItem({
   );
 }
 
-export default CommentItem;
+export default React.memo(CommentItem);

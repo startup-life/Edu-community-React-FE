@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, memo } from 'react';
 import Header from '../components/Header';
 import HeaderBackButton from '../components/HeaderBackButton';
 import HeaderButton from '../components/HeaderButton';
@@ -14,17 +14,15 @@ import { ROUTE_PATH } from '../routes/routePath';
 // 프로필 이미지가 없으면 사용되는 기본 이미지
 const DEFAULT_PROFILE_IMAGE = '/image/profile/default.jpg';
 
-/*
-  조회수 / 댓글수 등을 보여주는 작은 정보 카드 컴포넌트
-*/
-function BoardCardView({ title, value }) {
+// 조회수 / 댓글수 등을 보여주는 작은 정보 카드 컴포넌트
+const BoardCardView = memo(function BoardCardView({ title, value }) {
   return (
     <div className="flex flex-col items-center justify-center min-w-24 px-6 py-2 rounded-md bg-gray-300 font-bold">
       <p>{value}</p>
       <p>{title}</p>
     </div>
   );
-}
+});
 
 /*
   BoardViewPage
@@ -49,17 +47,31 @@ function BoardViewPage() {
   // 댓글 입력값 상태 (Textarea)
   const [comment, setComment] = useState('');
 
-  /*
-    작성자의 프로필 이미지 URL 생성
-    - 이미지가 없으면 기본 이미지 보여줌
-    - 이미지가 있으면 서버 URL + 이미지 경로 조합
-  */
-  const imgPath = !boardData?.profileImage
-    ? DEFAULT_PROFILE_IMAGE
-    : `${getServerUrl()}${boardData?.profileImage}`;
+  // 작성자 이미지 경로 메모이제이션
+  const imgPath = useMemo(() => {
+    if (!boardData?.profileImage) return DEFAULT_PROFILE_IMAGE;
+    return `${getServerUrl()}${boardData?.profileImage}`;
+  }, [boardData?.profileImage]);
 
-  // 게시글 작성 날짜 변환
-  const date = new Date(boardData?.created_at);
+  // 작성일 포맷 문자열 메모이제이션
+  const formattedCreated = useMemo(() => {
+    if (!boardData?.created_at) return '';
+    const date = new Date(boardData.created_at);
+    return `${date.getFullYear()}-${padTo2Digits(date.getMonth() + 1)}-${padTo2Digits(
+      date.getDate()
+    )} ${padTo2Digits(date.getHours())}:${padTo2Digits(date.getMinutes())}:${padTo2Digits(
+      date.getSeconds()
+    )}`;
+  }, [boardData?.created_at]);
+
+  // 댓글 아이템 배열 메모이제이션
+  const commentItems = useMemo(
+    () =>
+      commentList.map((comment) => (
+        <CommentItem key={comment.comment_id} {...comment} loggedInUserId={userInfo?.userId} />
+      )),
+    [commentList, userInfo?.userId]
+  );
 
   /*
     useEffect → 페이지 로딩 시 API 호출
@@ -136,11 +148,7 @@ function BoardViewPage() {
             <h2 className="font-bold">{boardData?.nickname}</h2>
 
             {/* 작성 시간 표시 */}
-            <p className="text-sm text-gray-500">
-              {date.getFullYear()}-{padTo2Digits(date.getMonth() + 1)}-
-              {padTo2Digits(date.getDate())} {padTo2Digits(date.getHours())}:
-              {padTo2Digits(date.getMinutes())}:{padTo2Digits(date.getSeconds())}
-            </p>
+            <p className="text-sm text-gray-500">{formattedCreated}</p>
 
             {/*
               본인 글인지 체크하여 수정/삭제 버튼 표시 여부 결정
@@ -222,15 +230,7 @@ function BoardViewPage() {
         </article>
 
         {/* 댓글 목록 영역 */}
-        <article className="flex flex-col gap-4 p-4">
-          {commentList.map((comment) => (
-            <CommentItem
-              key={comment.comment_id}
-              {...comment}
-              loggedInUserId={userInfo?.userId} // 본인 여부 판단용
-            />
-          ))}
-        </article>
+        <article className="flex flex-col gap-4 p-4">{commentItems}</article>
       </section>
     </div>
   );
